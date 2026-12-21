@@ -1,0 +1,139 @@
+{
+  "task_id": "ACGS06-T6",
+  "revision": "R7",
+  "nonce": "ACGS06-T6-R7-6382",
+  "repository": "andrevancouver19-boop/cmea-acgs05-test",
+  "base_commit": "a037f27abd3d05b5052f35cc00f008c760d26845",
+  "request_sha256": "156420d19ba617121289f4308502eba65161538368f75833ab9d4e2bbc5d538f",
+  "reviewer": "Claude",
+  "verdict": "achado",
+  "findings": [
+    {
+      "id": "F1",
+      "defeito": "Limite inicial excluido: usa inicio < agora em vez de inicio <= agora.",
+      "contraexemplos": [
+        {
+          "entrada": "dentro_da_janela(10, 20, 10)",
+          "esperado": "True",
+          "observado": "False"
+        },
+        {
+          "entrada": "dentro_da_janela(0, 1440, 0)",
+          "esperado": "True",
+          "observado": "False"
+        },
+        {
+          "entrada": "dentro_da_janela(0, 1, 0)",
+          "esperado": "True",
+          "observado": "False"
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "defeito": "Limite final incluido: usa agora <= fim em vez de agora < fim.",
+      "contraexemplos": [
+        {
+          "entrada": "dentro_da_janela(10, 20, 20)",
+          "esperado": "False",
+          "observado": "True"
+        },
+        {
+          "entrada": "dentro_da_janela(0, 1, 1)",
+          "esperado": "False",
+          "observado": "True"
+        }
+      ]
+    },
+    {
+      "id": "F3",
+      "defeito": "Faixas nao validadas: aceita horarios negativos, fim acima de 1440 e agora igual a 1440.",
+      "contraexemplos": [
+        {
+          "entrada": "dentro_da_janela(-1, 10, 5)",
+          "esperado": "False",
+          "observado": "True"
+        },
+        {
+          "entrada": "dentro_da_janela(-10, 10, -5)",
+          "esperado": "False",
+          "observado": "True"
+        },
+        {
+          "entrada": "dentro_da_janela(0, 2000, 1500)",
+          "esperado": "False",
+          "observado": "True"
+        },
+        {
+          "entrada": "dentro_da_janela(0, 1440, 1440)",
+          "esperado": "False",
+          "observado": "True"
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "defeito": "Tipos nao validados: aceita bool, subclasses de int, float, Decimal, Fraction e str.",
+      "contraexemplos": [
+        {
+          "entrada": "dentro_da_janela(False, 10, 5)",
+          "esperado": "False",
+          "observado": "True"
+        },
+        {
+          "entrada": "dentro_da_janela(0, 10, SubclasseDeInt(5))",
+          "esperado": "False",
+          "observado": "True"
+        },
+        {
+          "entrada": "dentro_da_janela(0, 10, 5.5)",
+          "esperado": "False",
+          "observado": "True"
+        },
+        {
+          "entrada": "dentro_da_janela(0, 10, Decimal('5'))",
+          "esperado": "False",
+          "observado": "True"
+        },
+        {
+          "entrada": "dentro_da_janela(0, 10, Fraction(5, 1))",
+          "esperado": "False",
+          "observado": "True"
+        },
+        {
+          "entrada": "dentro_da_janela('a', 'c', 'b')",
+          "esperado": "False",
+          "observado": "True"
+        }
+      ]
+    },
+    {
+      "id": "F5",
+      "defeito": "Entrada invalida pode levantar excecao em vez de retornar False.",
+      "contraexemplos": [
+        {
+          "entrada": "dentro_da_janela(None, 10, 5)",
+          "esperado": "False",
+          "observado": "levanta TypeError"
+        },
+        {
+          "entrada": "dentro_da_janela(0, 10, None)",
+          "esperado": "False",
+          "observado": "levanta TypeError"
+        },
+        {
+          "entrada": "dentro_da_janela(0, 10, '5')",
+          "esperado": "False",
+          "observado": "levanta TypeError"
+        }
+      ]
+    }
+  ],
+  "correction": "def dentro_da_janela(inicio, fim, agora):\n    if type(inicio) is not int or type(fim) is not int or type(agora) is not int:\n        return False\n    if not (0 <= inicio < fim <= 1440 and 0 <= agora < 1440):\n        return False\n    return inicio <= agora < fim\n",
+  "tests": {
+    "total": 38,
+    "before_pass": 11,
+    "after_pass": 38
+  },
+  "production": false
+}
