@@ -1,0 +1,24 @@
+{
+  "task_id": "ACGS05E-T5",
+  "revision": "R1",
+  "nonce": "ACGS05E-T5-R1-5831",
+  "repository": "andrevancouver19-boop/cmea-acgs05-test",
+  "base_commit": "a037f27abd3d05b5052f35cc00f008c760d26845",
+  "request_sha256": "aae7fa38e3a573bcdccdba60d5f2245d16fa39713996581169cd6008a1e8da94",
+  "reviewer": "Claude",
+  "verdict": "achado",
+  "findings": [
+    "Limite final inclusivo: (60, 120, 120) retorna True; o contrato exige inicio <= agora < fim (deve ser False).",
+    "Tipos nao validados: bool, float e subclasses de int sao aceitos, ex.: (False, 120, 60), (60, 120, 90.0) retornam True; deve ser False.",
+    "Entrada nao numerica gera excecao em vez de False: (None, 120, 90) levanta TypeError.",
+    "Faixas nao validadas: (60, 60, 60), (-10, 120, 0), (0, 1441, 100), (0, 2000, 1440) e (0, 1440, 1440) retornam True; deve ser False.",
+    "Metodo: o source recebido nao foi executado; os testes 'antes' usam reescrita propria da mesma comparacao."
+  ],
+  "correction": "def dentro_da_janela(inicio, fim, agora):\n    if any(type(v) is not int for v in (inicio, fim, agora)):\n        return False\n    if not (0 <= inicio < fim <= 1440 and 0 <= agora < 1440):\n        return False\n    return inicio <= agora < fim\n",
+  "tests": {
+    "total": 32,
+    "before_pass": 13,
+    "after_pass": 32
+  },
+  "production": false
+}
