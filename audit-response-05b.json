@@ -1,0 +1,22 @@
+{
+  "task_id": "ACGS05B-T3",
+  "revision": "R1",
+  "nonce": "ACGS05B-T3-R1-7429",
+  "base_commit": "ea1bd168033a17060c55ec633dc6fbd54342af22",
+  "reviewer": "Claude",
+  "verdict": "achado",
+  "findings": [
+    "Não valida tipo: aceita bool (True/False) e subclasses de int como entradas válidas.",
+    "Aceita floats (ex.: 5.0, 2.0), que não são inteiros nativos.",
+    "Não exige disponível >= 0: disponível negativo pode retornar True (ex.: -1, -5).",
+    "Não exige solicitado > 0: solicitado 0 ou negativo retorna True (ex.: (5,0), (0,0), (5,-1)).",
+    "Entradas de tipo inválido (str, None) levantam TypeError em vez de retornar False."
+  ],
+  "correction": "def pode_reservar(disponivel, solicitado):\n    if type(disponivel) is not int or type(solicitado) is not int:\n        return False\n    if disponivel < 0 or solicitado <= 0:\n        return False\n    return solicitado <= disponivel\n",
+  "tests": {
+    "total": 18,
+    "before_pass": 5,
+    "after_pass": 18
+  },
+  "production": false
+}
