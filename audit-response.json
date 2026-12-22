@@ -1,0 +1,24 @@
+{
+  "task_id": "ACGS05E-T9",
+  "revision": "R1",
+  "nonce": "ACGS05E-T9-R1-6348",
+  "repository": "andrevancouver19-boop/cmea-acgs05-test",
+  "base_commit": "a037f27abd3d05b5052f35cc00f008c760d26845",
+  "request_sha256": "c0d0118f4d4c61bcb7b6fa9b4afd70e60998c8789427d2789b1cbe219217462a",
+  "reviewer": "Claude",
+  "verdict": "achado",
+  "findings": [
+    "Math.round arredonda para cima e conta sessões incompletas: (100,30,10,0) retorna 3, esperado 2; (29,30,10,0) retorna 1, esperado 0.",
+    "A reserva é somada a minutos em vez de descontada: (100,30,10,20) retorna 3, esperado 2; (10,5,0,20) retorna 6, esperado 0; (0,1,0,1440) retorna 1440, esperado 0.",
+    "A pausa é cobrada também da última sessão, embora só exista entre sessões consecutivas: (50,30,1440,0) retorna 0, esperado 1. O numerador correto é minutos - reserva + pausa.",
+    "Sem piso em zero, a fórmula corrigida poderia ser negativa quando a reserva supera o orçamento; a correção usa Math.max(0, ...).",
+    "Observação sobre o contrato: o texto cita 'ACGS-16 T1/R1', mas a solicitação é identificada como ACGS05E-T9 R1. Os campos de identificação são coerentes entre si e não foram alterados; convém conferir a origem do texto no n8n."
+  ],
+  "correction": "export function capacidadeComReserva(minutos, duracao, pausa, reserva) {\n  if (![minutos, duracao, pausa, reserva].every(Number.isInteger)) return null;\n  if (minutos < 0 || minutos > 1440 || duracao < 1 || duracao > 1440 || pausa < 0 || pausa > 1440 || reserva < 0 || reserva > 1440) return null;\n  return Math.max(0, Math.floor((minutos - reserva + pausa) / (duracao + pausa)));\n}\n",
+  "tests": {
+    "total": 44,
+    "before_pass": 28,
+    "after_pass": 44
+  },
+  "production": false
+}
