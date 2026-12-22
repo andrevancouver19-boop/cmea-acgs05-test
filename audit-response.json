@@ -1,0 +1,25 @@
+{
+  "task_id": "ACGS05E-T6",
+  "revision": "R1",
+  "nonce": "ACGS05E-T6-R1-7384",
+  "repository": "andrevancouver19-boop/cmea-acgs05-test",
+  "base_commit": "a037f27abd3d05b5052f35cc00f008c760d26845",
+  "request_sha256": "d522a51ed357f6aa9c790fdacfd6c10270cddc485cef4882284c5bc468b27944",
+  "reviewer": "Claude",
+  "verdict": "achado",
+  "findings": [
+    "O último return soma + 1 à diferença, mas o intervalo [inicio, fim) exige agora - inicio entre os limites. Todo agora > inicio retorna um minuto a mais.",
+    "Contraexemplo: minutosDecorridos(60, 120, 61) retorna 2; o contrato exige 1.",
+    "Contraexemplo no fim: minutosDecorridos(60, 120, 120) retorna 61; o contrato exige a duração da janela, 60.",
+    "Contraexemplo após o fim: minutosDecorridos(60, 120, 1439) retorna 61; o contrato exige 60.",
+    "Contraexemplo no menor intervalo: minutosDecorridos(0, 1, 1) retorna 2; o contrato exige 1.",
+    "Sem defeito observado na validação de entradas nos casos testados (tipos não numéricos, decimais, NaN, infinitos, nulos, ausentes e fora da faixa retornam null) nem no retorno zero em agora <= inicio."
+  ],
+  "correction": "export function minutosDecorridos(inicio, fim, agora) {\n  if (![inicio, fim, agora].every(Number.isInteger)) return null;\n  if (inicio < 0 || inicio >= fim || fim > 1440 || agora < 0 || agora >= 1440) return null;\n  if (agora <= inicio) return 0;\n  return Math.min(agora, fim) - inicio;\n}\n",
+  "tests": {
+    "total": 42,
+    "before_pass": 33,
+    "after_pass": 42
+  },
+  "production": false
+}
