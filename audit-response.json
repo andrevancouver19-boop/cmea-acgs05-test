@@ -1,0 +1,25 @@
+{
+  "task_id": "ACGS05E-T5",
+  "revision": "R2",
+  "nonce": "ACGS05E-T5-R2-8010",
+  "repository": "andrevancouver19-boop/cmea-acgs05-test",
+  "base_commit": "a037f27abd3d05b5052f35cc00f008c760d26845",
+  "request_sha256": "30fb9b3c6def8ed02ca77864cfeae422c2950144110230a0588527892f319847",
+  "reviewer": "Claude",
+  "verdict": "achado",
+  "findings": [
+    "Defeito de limite no ultimo return: 'agora <= fim' torna o fim inclusivo, mas o contrato exige o intervalo semiaberto inicio <= agora < fim.",
+    "Contraexemplo: (inicio=60, fim=120, agora=120) retorna True; esperado False.",
+    "Contraexemplo: (inicio=0, fim=1, agora=1) retorna True; esperado False.",
+    "Contraexemplo: (inicio=1438, fim=1439, agora=1439) retorna True; esperado False.",
+    "Contraexemplo: (inicio=500, fim=501, agora=501) retorna True; esperado False.",
+    "Nos casos testados de tipos invalidos (bool, subclasse de int, float, Decimal, Fraction, None, str e outros) e de faixas invalidas, a reproducao do codigo analisado retornou False como esperado. A correcao muda somente o operador entre agora e fim."
+  ],
+  "correction": "def dentro_da_janela(inicio, fim, agora):\n    if any(type(x) is not int for x in (inicio, fim, agora)):\n        return False\n    if not (0 <= inicio < fim <= 1440 and 0 <= agora < 1440):\n        return False\n    return inicio <= agora < fim\n",
+  "tests": {
+    "total": 70,
+    "before_pass": 66,
+    "after_pass": 70
+  },
+  "production": false
+}
