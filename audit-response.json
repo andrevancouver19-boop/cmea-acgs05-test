@@ -1,0 +1,22 @@
+{
+  "task_id": "ACGS09-T1",
+  "revision": "R3",
+  "nonce": "ACGS09-T1-R3-9276",
+  "repository": "andrevancouver19-boop/cmea-acgs05-test",
+  "base_commit": "a037f27abd3d05b5052f35cc00f008c760d26845",
+  "request_sha256": "b3822c5457eceb180c01de0b6bcffdfbcf96ac0aff12fe2d66dbbd984accd67a",
+  "reviewer": "Claude",
+  "verdict": "achado",
+  "findings": [
+    "Limite inicial excluído: 'inicio < agora' trata agora == inicio como fora de [inicio, fim). Contraexemplos: (60,120,60) retorna 0, esperado 60; (0,1440,0) retorna 0, esperado 1440; (0,1,0) retorna 0, esperado 1; (1439,1440,1439) retorna 0, esperado 1.",
+    "Erro de uma unidade: 'fim - agora + 1' conta o minuto final. Contraexemplos: (60,120,61) retorna 60, esperado 59; (60,120,119) retorna 2, esperado 1; (0,1440,1439) retorna 2, esperado 1.",
+    "Validação de tipos e faixas: nenhum defeito observado nos casos testados (null, undefined, booleanos, strings, decimais, NaN, infinitos, BigInt, Number encapsulado, array, objeto e valores fora da faixa retornam null)."
+  ],
+  "correction": "export function minutosRestantes(inicio, fim, agora) {\n  if (![inicio, fim, agora].every(Number.isInteger)) return null;\n  if (inicio < 0 || inicio >= fim || fim > 1440 || agora < 0 || agora >= 1440) return null;\n  return inicio <= agora && agora < fim ? fim - agora : 0;\n}\n",
+  "tests": {
+    "total": 63,
+    "before_pass": 56,
+    "after_pass": 63
+  },
+  "production": false
+}
